@@ -31,3 +31,13 @@ Sistema de gerenciamento da XAVi (Xulambs Agência de Viagens), desenvolvido com
 
 **Pendências**
 - `criarBilhete()`
+
+## Classe 'Agencia'
+### 28/11/2026
+**Branch:** 'dudaSilva/CorrigirAgencia' 
+**Arquivo:** 'Agencia.java'
+**Status:** métodos `cadastrarVoos()` e `comprarBilhete()` ajustados.
+
+**O que foi feito**
+- `cadastrarVoos()`: passou a guardar o voo na lista (`voos.add(voo)`) e o texto retornado ganhou espaços e a origem do voo.
+- `comprarBilhete()`: confere antes se todos os voos do bilhete têm vaga (`temVagas()`), reserva uma vaga em cada voo (`reservarVaga()`) e registra o bilhete no cliente. Foi removida a chamada a `cliente.totalGasto()`, cujo resultado era descartado.
