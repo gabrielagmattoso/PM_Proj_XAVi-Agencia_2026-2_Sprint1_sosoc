@@ -23,6 +23,7 @@ public class Agencia{
         System.out.println("3 - Cadastrar voo");
         System.out.println("4 - Procurar voos");
         System.out.println("5 - Criar bilhete");
+        System.out.println("6 - Comprar bilhete");
         System.out.println("0 - Sair");
         System.out.print("Escolha uma opcao: ");
     }
