@@ -66,9 +66,10 @@ public class Agencia{
     }
 
     public String cadastrarVoos(Voo voo){  
-        return ("Voo para" + voo.getDestino() 
-                + "na data" + voo.getData() 
-                + "pelo valor de" + voo.getPrecoBase());
+        voos.add(voo);
+        return ("Voo de " + voo.getOrigem() + " para " + voo.getDestino() 
+                + " na data " + voo.getData() 
+                + " pelo valor de " + voo.getPrecoBase());
     }
 
     public void procurarVoos(){
@@ -125,8 +126,15 @@ public class Agencia{
     }
 
     public void comprarBilhete(Cliente cliente, Bilhete bilhete){
+        if (!bilhete.temVagas()) {
+            System.out.println("Bilhete sem vagas em algum voo.");
+            return;
+        }
+
+        for (Voo v : bilhete.getVoos()) {
+            v.reservarVaga();
+        }
         cliente.registrarBilhete(bilhete);
-        cliente.totalGasto();
     }
 
     public static void main(String[] args){
