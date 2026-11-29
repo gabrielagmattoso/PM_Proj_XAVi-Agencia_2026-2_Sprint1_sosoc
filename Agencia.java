@@ -7,12 +7,14 @@ public class Agencia{
     private final List<Rota> rotas;
     private final List<Cliente> clientes;
     private final List<Voo> voos;
+    private final List<Bilhete> bilhetesCriados;
     private final Scanner entrada;
 
     public Agencia(){
         rotas = new ArrayList<>();
         clientes = new ArrayList<>();
         voos = new ArrayList<>();
+        bilhetesCriados = new ArrayList<>();
         entrada = new Scanner(System.in);
     }
 
@@ -116,6 +118,7 @@ public class Agencia{
                 return null;
             }
             System.out.println("Bilhete " + bilhete.getCodigo() + ", no valor de R$" + String.format("%.2f", bilhete.precoVenda()) + " criado.");
+            bilhetesCriados.add(bilhete);
             return bilhete;
         }
 
