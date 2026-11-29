@@ -31,7 +31,7 @@ public class Bilhete {
 
     public ECidade getOrigem() {
         if (voos.isEmpty()) {
-            throw new IllegalArgumentException("Bilhete sem voos");
+            throw new IllegalStateException("Bilhete sem voos");
         }
         Voo primeiroVoo = voos.get(0);
         ECidade origem = primeiroVoo.getOrigem();
