@@ -16,7 +16,7 @@ public class Voo {
         if (data == null) {
             throw new IllegalArgumentException("Voo precisa de uma data");
         }
-        if (precoBase <= 0 ) {
+        if (Double.isNaN(precoBase) || precoBase <= 0) {
             throw new IllegalArgumentException("O preço base deve ser maior que zero");
         }
         this.rota = rota;
