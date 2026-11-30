@@ -297,7 +297,7 @@ public class Agencia{
                     if (opcao < 1 || opcao > voos.size()) {
                         System.out.println("Opção inválida.");
                     } else if (!bilhete.adicionarVoo(voos.get(opcao - 1))) {
-                        System.out.println("Voo indisponivel.");
+                        System.out.println("Voo indisponivel ou não condiz com a rota.");
                     }
                 }
             }
