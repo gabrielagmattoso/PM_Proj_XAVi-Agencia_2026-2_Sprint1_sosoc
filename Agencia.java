@@ -296,9 +296,18 @@ public class Agencia{
                 if (opcao != 0) {
                     if (opcao < 1 || opcao > voos.size()) {
                         System.out.println("Opção inválida.");
-                    } else if (!bilhete.adicionarVoo(voos.get(opcao - 1))) {
-                        System.out.println("Voo indisponivel ou não condiz com a rota.");
-                    }
+                    } else {
+                            Voo escolhido = voos.get(opcao - 1);
+                            List<Voo> atuais = bilhete.getVoos();
+
+                            if (!escolhido.temVaga()) {
+                                System.out.println("Voo lotado.");
+                            } else if (!atuais.isEmpty() && escolhido.getOrigem() != atuais.get(atuais.size() - 1).getDestino()) {
+                                System.out.println("A origem deste voo deve ser " + atuais.get(atuais.size() - 1).getDestino() + ".");
+                            } else if (!bilhete.adicionarVoo(escolhido)) {
+                                System.out.println("A data deve ser no mesmo dia ou no dia seguinte ao voo anterior.");
+                            }
+                        }
                 }
             }
 
