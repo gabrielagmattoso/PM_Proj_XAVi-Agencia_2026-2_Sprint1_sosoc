@@ -185,8 +185,6 @@ public class Agencia{
         }
     }
 
-    }
-
     public void cadastrarCliente(){
         System.out.print("Nome: ");
         String nome = entrada.nextLine().trim();
@@ -270,8 +268,6 @@ public class Agencia{
         }
     }
 
-    }
-
     public Bilhete criarBilhete(){
         try {
             System.out.print("Digite o registro do cliente: ");
@@ -333,4 +329,9 @@ public class Agencia{
         }
         cliente.registrarBilhete(bilhete);
     }
+    
+    public static void main(String[] args){
+        new Agencia().loopPrincipal();
+    }
+
 }
