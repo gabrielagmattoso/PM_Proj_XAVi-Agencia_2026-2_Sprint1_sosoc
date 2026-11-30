@@ -2,6 +2,9 @@ import src.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class Agencia{
     private final List<Rota> rotas;
@@ -31,6 +34,156 @@ public class Agencia{
     }
 
     public void loopPrincipal(){
+        int opcao = -1;
+
+        while (opcao != 0) {
+            System.out.println();
+            mostrarMenu();
+
+            try {
+                opcao = Integer.parseInt(entrada.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Entrada inválida.");
+                opcao = -1;
+                continue;
+            }
+
+            switch (opcao) {
+                case 1:
+                    cadastrarCliente();
+                    break;
+                case 2:
+                    gerarRotas();
+                    break;
+                case 3: {
+                    if (rotas.isEmpty()) {
+                        System.out.println("Gere as rotas primeiro (opção 2).");
+                        break;
+                    }
+
+                    ECidade[] cidades = ECidade.values();
+                    System.out.println("\nCidades:");
+                    for (int i = 0; i < cidades.length; i++) {
+                        System.out.println((i + 1) + " - " + cidades[i]);
+                    }
+
+                    try {
+                        System.out.print("Origem: ");
+                        int o = Integer.parseInt(entrada.nextLine().trim());
+                        System.out.print("Destino: ");
+                        int d = Integer.parseInt(entrada.nextLine().trim());
+
+                        if (o < 1 || o > cidades.length || d < 1 || d > cidades.length) {
+                            System.out.println("Opção inválida.");
+                            break;
+                        }
+
+                        if (o == d) {
+                            System.out.println("Origem e destino devem ser diferentes.");
+                            break;
+                        }
+
+                        Rota rotaEscolhida = null;
+                        for (Rota r : rotas) {
+                            if (r.getOrigem() == cidades[o - 1] && r.getDestino() == cidades[d - 1]) {
+                                rotaEscolhida = r;
+                                break;
+                            }
+                        }
+
+                        if (rotaEscolhida == null) {
+                            System.out.println("Rota não encontrada.");
+                            break;
+                        }
+
+                        System.out.print("Data (dd/MM/yyyy): ");
+                        LocalDate data = LocalDate.parse(
+                                entrada.nextLine().trim(),
+                                DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+                        System.out.print("Preço base: ");
+                        double preco = Double.parseDouble(entrada.nextLine().trim().replace(",", "."));
+
+                        Voo voo = new Voo(rotaEscolhida, data, preco);
+                        System.out.println(cadastrarVoos(voo));
+                    } catch (NumberFormatException e) {
+                        System.out.println("Entrada inválida.");
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Data inválida. Use o formato dd/MM/yyyy.");
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+                }
+                case 4:
+                    procurarVoos();
+                    break;
+                case 5:
+                    criarBilhete();
+                    break;
+                case 6: {
+                    try {
+                        System.out.print("Digite o registro do cliente: ");
+                        int registro = Integer.parseInt(entrada.nextLine().trim());
+
+                        Cliente cliente = null;
+                        for (Cliente c : clientes) {
+                            if (c.getRegistro() == registro) {
+                                cliente = c;
+                                break;
+                            }
+                        }
+                        if (cliente == null) {
+                            System.out.println("Cliente não encontrado.");
+                            break;
+                        }
+
+                        List<Bilhete> pendentes = new ArrayList<>();
+                        for (Bilhete b : bilhetesCriados) {
+                            if (b.getCliente() == cliente && !cliente.getBilhetes().contains(b)) {
+                                pendentes.add(b);
+                            }
+                        }
+                        if (pendentes.isEmpty()) {
+                            System.out.println("Nenhum bilhete pendente para este cliente (crie um na opção 5).");
+                            break;
+                        }
+
+                        for (int i = 0; i < pendentes.size(); i++) {
+                            Bilhete b = pendentes.get(i);
+                            System.out.println((i + 1) + " - " + b.getCodigo() + ": "
+                                    + b.getOrigem() + " -> " + b.getDestino()
+                                    + " - R$" + String.format("%.2f", b.precoVenda()));
+                        }
+                        System.out.print("Bilhete desejado (0 para cancelar): ");
+                        int escolha = Integer.parseInt(entrada.nextLine().trim());
+
+                        if (escolha == 0) {
+                            break;
+                        }
+                        if (escolha < 1 || escolha > pendentes.size()) {
+                            System.out.println("Opção inválida.");
+                            break;
+                        }
+
+                        Bilhete bilhete = pendentes.get(escolha - 1);
+                        comprarBilhete(cliente, bilhete);
+                        if (cliente.getBilhetes().contains(bilhete)) {
+                            System.out.println("Bilhete " + bilhete.getCodigo() + " comprado.");
+                        }
+                    } catch (NumberFormatException e) {
+                        System.out.println("Entrada inválida.");
+                    }
+                    break;
+                }
+                case 0:
+                    System.out.println("Encerrando...");
+                    break;
+                default:
+                    System.out.println("Opção inválida.");
+            }
+        }
+    }
 
     }
 
@@ -76,6 +229,46 @@ public class Agencia{
     }
 
     public void procurarVoos(){
+        ECidade[] cidades = ECidade.values();
+
+        System.out.println("\nCidades:");
+        for (int i = 0; i < cidades.length; i++) {
+            System.out.println((i + 1) + " - " + cidades[i]);
+        }
+
+        try {
+            System.out.print("Origem: ");
+            int o = Integer.parseInt(entrada.nextLine().trim());
+            System.out.print("Destino: ");
+            int d = Integer.parseInt(entrada.nextLine().trim());
+
+            if (o < 1 || o > cidades.length || d < 1 || d > cidades.length) {
+                System.out.println("Opção inválida.");
+                return;
+            }
+
+            ECidade origem = cidades[o - 1];
+            ECidade destino = cidades[d - 1];
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            boolean encontrou = false;
+
+            for (Voo voo : voos) {
+                if (voo.getOrigem() == origem && voo.getDestino() == destino) {
+                    System.out.println(voo.getCodigo() + " - " + voo.getOrigem() + " -> " + voo.getDestino()
+                            + " / Data: " + voo.getData().format(formato)
+                            + " / Preço base: R$" + String.format("%.2f", voo.getPrecoBase())
+                            + (voo.temVaga() ? "" : " (lotado)"));
+                    encontrou = true;
+                }
+            }
+
+            if (!encontrou) {
+                System.out.println("Nenhum voo encontrado para essa rota.");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Entrada inválida.");
+        }
+    }
 
     }
 
@@ -139,9 +332,5 @@ public class Agencia{
             v.reservarVaga();
         }
         cliente.registrarBilhete(bilhete);
-    }
-
-    public static void main(String[] args){
-
     }
 }
